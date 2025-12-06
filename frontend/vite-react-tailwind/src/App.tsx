@@ -4,30 +4,26 @@ import { useState } from "react";
 export default function App() {
   const { data: session, isPending, error, refetch } = authClient.useSession();
   console.log(session);
-  
-  const signInStatus = isPending ? "Loading..." : session ? "Signed In" : "Signed Out";
+
+  const signInStatus = isPending
+    ? "Loading..."
+    : session
+    ? "Signed In"
+    : "Signed Out";
 
   return (
     <div className="mx-auto max-w-xl w-full">
       <h1 className="mb-4">Hello {session?.user?.name || "World"}</h1>
       {signInStatus === "Signed Out" && (
         <>
-          <SignUpEmailAndPass
-          onSuccess={() => {
-            console.log("signed up successfully");
-          }}
-          />
-          <SignInEmailAndPass
+          <SignUpOrIn
             onSuccess={() => {
-              console.log("signed in successfully");
-              // refetch();
+              console.log("signed up/in successfully");
             }}
           />
         </>
       )}
-      {signInStatus === "Signed In" && (
-        <SignOutButton />
-      )}
+      {signInStatus === "Signed In" && <SignOutButton />}
       {/* TODO: add the SSO, probably replace the signIn and Up with one thing */}
     </div>
   );
@@ -35,13 +31,16 @@ export default function App() {
 
 function SignOutButton() {
   return (
-    <button onClick={() => {
-      authClient.signOut();
-    }}>Sign Out</button>
+    <button
+      onClick={() => {
+        authClient.signOut();
+      }}
+    >
+      Sign Out
+    </button>
   );
 }
-
-function SignUpEmailAndPass(props: { onSuccess: () => void }) {
+function SignUpOrIn(props: { onSuccess: () => void }) {
   const [formData, setFormData] = useState({
     email: "",
     name: "",
@@ -52,8 +51,7 @@ function SignUpEmailAndPass(props: { onSuccess: () => void }) {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   }
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  async function signUpEmail() {
     const { data, error } = await authClient.signUp.email(
       {
         email: formData.email,
@@ -77,44 +75,7 @@ function SignUpEmailAndPass(props: { onSuccess: () => void }) {
     );
   }
 
-  return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-2">
-      <input
-        type="email"
-        name="email"
-        placeholder="Email"
-        onChange={handleChange}
-      />
-      <input
-        type="password"
-        name="password"
-        placeholder="Password"
-        onChange={handleChange}
-      />
-      <input
-        type="text"
-        name="name"
-        placeholder="Display   Name"
-        onChange={handleChange}
-      />
-      <button type="submit">Sign Up</button>
-    </form>
-  );
-}
-
-function SignInEmailAndPass(props: { onSuccess: () => void }) {
-  const [formData, setFormData] = useState({
-    email: "",
-    name: "",
-    password: "",
-  });
-
-  function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  }
-
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  async function signInEmail() {
     const { data, error } = await authClient.signIn.email(
       {
         email: formData.email,
@@ -136,9 +97,31 @@ function SignInEmailAndPass(props: { onSuccess: () => void }) {
       }
     );
   }
+  async function signInWithGitHub() {
+    const { data, error } = await authClient.signIn.social(
+      {
+        provider: "github",
+        callbackURL: "http://localhost:5173/test",
+      },
+      {
+        onSuccess: (ctx) => {
+          console.log("signed in with GitHub successfully", ctx);
+          props.onSuccess();
+        },
+        onError: (ctx) => {
+          console.log("error signing in with GitHub", ctx);
+        },
+      }
+    );
+  }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-2">
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+      }}
+      className="flex flex-col gap-2"
+    >
       <input
         type="email"
         name="email"
@@ -151,7 +134,19 @@ function SignInEmailAndPass(props: { onSuccess: () => void }) {
         placeholder="Password"
         onChange={handleChange}
       />
-      <button type="submit">Sign In</button>
+      <div className="flex gap-2">
+        <button type="submit" onClick={signUpEmail}>
+          Sign Up
+        </button>
+        <button type="submit" onClick={signInEmail}>
+          Sign In
+        </button>
+      </div>
+
+      <button type="submit" onClick={signInWithGitHub}>
+        Continue with GitHub
+      </button>
     </form>
   );
 }
+
