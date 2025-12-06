@@ -6,7 +6,8 @@
   "main": "index.js",
   "scripts": {
     "db:push": "drizzle-kit push",
-    "start": "tsx src/index.ts"
+    "start": "tsx src/index.ts",
+    "dev": "tsx watch src/index.ts"
   },
   "keywords": [],
   "author": "",
