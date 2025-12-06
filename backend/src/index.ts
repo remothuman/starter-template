@@ -4,13 +4,7 @@ import { Hono } from "hono";
 import { auth } from "./auth";
 import { serve } from "@hono/node-server";
 import { cors } from "hono/cors";
-
-// await db.insert(myTable).values({
-//     id: 1,
-// });
-const result = await db.select().from(myTable);
-console.log(result);
-
+import { api } from "./main-api";
 const app = new Hono();
 
 app.use(
@@ -31,6 +25,7 @@ app.use(
 
 app.on(["POST", "GET"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 
-app.get('/', (c) => c.text('Hello World'));
+
+app.route('/api/', api)
 
 serve(app)

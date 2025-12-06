@@ -6,6 +6,8 @@ export const auth = betterAuth({
   database: drizzleAdapter(db, {
     provider: "sqlite",
   }),
+  baseURL: process.env.BETTER_AUTH_URL || "http://localhost:3000",
+  trustedOrigins: ["http://localhost:5173"],
   emailAndPassword: { 
     enabled: true, 
   }, 

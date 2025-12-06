@@ -9,7 +9,7 @@ export default function App() {
 
   return (
     <div className="mx-auto max-w-xl w-full">
-      <h1 className="mb-4">Hello World</h1>
+      <h1 className="mb-4">Hello {session?.user?.name || "World"}</h1>
       {signInStatus === "Signed Out" && (
         <>
           <SignUpEmailAndPass
