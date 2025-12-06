@@ -1,0 +1,8 @@
+
+
+- directly use typescript, run with tsx or bun 
+- use pnpm
+- write example .env files in .env.public
+
+maybe:
+- 4 spaces for most things, for jsx and deeply nested things use 2 spaces
