@@ -1,8 +1,22 @@
 import { db } from "./db";
 import { myTable } from "./schema";
+import { Hono } from "hono";
+import { auth } from "./auth";
+import { serve } from "@hono/node-server";
+import { cors } from "hono/cors";
 
 // await db.insert(myTable).values({
 //     id: 1,
 // });
 const result = await db.select().from(myTable);
 console.log(result);
+
+const app = new Hono();
+
+app.use('*', cors());
+
+app.on(["POST", "GET"], "/api/auth/*", (c) => auth.handler(c.req.raw));
+
+app.get('/', (c) => c.text('Hello World'));
+
+serve(app)
